@@ -15,6 +15,7 @@ import { ProcessSection } from './components/ProcessSection';
 import { FooterConsultation } from './components/FooterConsultation';
 import { PropertyDrawer } from './components/PropertyDrawer';
 import { AmbientGradientBackdrop } from './components/MotionPrimitives';
+import { BuiltByBadge } from './components/BuiltByBadge';
 
 export default function App() {
   const [selectedProperty, setSelectedProperty] = useState<PropertyItem | null>(
@@ -110,6 +111,9 @@ export default function App() {
           property={selectedProperty}
           onClose={() => setSelectedProperty(null)}
         />
+
+        {/* Floating Built By Badge */}
+        <BuiltByBadge />
       </div>
     </MotionConfig>
   );
