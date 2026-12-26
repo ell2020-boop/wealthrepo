@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Code2, X } from 'lucide-react';
-import { EXPO_EASE } from './MotionPrimitives';
+import { ARCH_EASE } from './MotionPrimitives';
 
 const CREATOR_INFO = {
   name: 'Fortune Allwell',
@@ -92,7 +92,7 @@ export function BuiltByBadge() {
           initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.45, ease: EXPO_EASE }}
+          transition={{ duration: 0.45, ease: ARCH_EASE }}
           className="fixed bottom-[12px] left-[12px] z-40 origin-bottom-left"
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -115,7 +115,7 @@ export function BuiltByBadge() {
                     ? { opacity: 0 }
                     : { opacity: 0, scale: 0.94, y: 4 }
                 }
-                transition={{ duration: 0.24, ease: EXPO_EASE }}
+                transition={{ duration: 0.24, ease: ARCH_EASE }}
                 className="inline-flex items-center gap-0 min-[340px]:gap-[6px] rounded-full border border-black/15 bg-gradient-to-r from-[#F8FAFD]/92 via-[#DFE5EF]/92 to-[#C8D1DF]/92 px-[12px] py-[7px] text-[12px] font-medium leading-none text-[#111111] shadow-[0_10px_28px_-8px_rgba(17,17,17,0.32)] backdrop-blur-md transition-all duration-200 hover:from-[#FFFFFF] hover:to-[#D4DCE8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
               >
                 <Code2
@@ -143,7 +143,7 @@ export function BuiltByBadge() {
                     ? { opacity: 0 }
                     : { opacity: 0, scale: 0.92, y: 6 }
                 }
-                transition={{ duration: 0.28, ease: EXPO_EASE }}
+                transition={{ duration: 0.28, ease: ARCH_EASE }}
                 className="w-[215px] origin-bottom-left rounded-[12px] border border-black/15 bg-gradient-to-br from-[#F8FAFD] via-[#DCE3ED] to-[#C2CBD9] p-[12px] text-[#111111] shadow-[0_20px_48px_-14px_rgba(17,17,17,0.38)] backdrop-blur-md"
               >
                 <div className="flex items-start justify-between gap-2">

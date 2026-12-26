@@ -3,24 +3,34 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig, useReducedMotion } from 'motion/react';
 import { PropertyItem } from './data/siteData';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { PortfolioSection } from './components/PortfolioSection';
+import { ExhibitionStage } from './components/ExhibitionStage';
+import { ResidencesSection } from './components/ResidencesSection';
+import { EnclavesDirectory } from './components/EnclavesDirectory';
 import { AboutSection } from './components/AboutSection';
 import { ProcessSection } from './components/ProcessSection';
 import { FooterConsultation } from './components/FooterConsultation';
 import { PropertyDrawer } from './components/PropertyDrawer';
-import { AmbientGradientBackdrop } from './components/MotionPrimitives';
+import { BookingDrawer } from './components/BookingDrawer';
 import { BuiltByBadge } from './components/BuiltByBadge';
 
 export default function App() {
   const [selectedProperty, setSelectedProperty] = useState<PropertyItem | null>(
     null
   );
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingSubject, setBookingSubject] = useState<string | undefined>(
+    undefined
+  );
+  const [bookingMarket, setBookingMarket] = useState<string | undefined>(
+    undefined
+  );
+
   const lenisRef = useRef<Lenis | null>(null);
   const prefersReduced = useReducedMotion();
 
@@ -54,65 +64,105 @@ export default function App() {
 
   useEffect(() => {
     if (!lenisRef.current) return;
-    if (selectedProperty) {
+    if (selectedProperty || bookingOpen) {
       lenisRef.current.stop();
     } else {
       lenisRef.current.start();
     }
-  }, [selectedProperty]);
+  }, [selectedProperty, bookingOpen]);
 
-  const scrollToSection = (sectionId: string) => {
-    const target = document.getElementById(sectionId);
-    if (!target) return;
+  const scrollToSection = useCallback(
+    (sectionId: string) => {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
 
-    if (lenisRef.current && !prefersReduced) {
-      lenisRef.current.scrollTo(target, {
-        offset: sectionId === 'top' ? 0 : -64,
-      });
+      if (lenisRef.current && !prefersReduced) {
+        lenisRef.current.scrollTo(target, {
+          offset: sectionId === 'top' ? 0 : -68,
+          duration: 1.1,
+        });
+      } else {
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+    },
+    [prefersReduced]
+  );
+
+  const openPropertyDossier = useCallback((property: PropertyItem) => {
+    setSelectedProperty(property);
+  }, []);
+
+  const openGeneralBooking = useCallback(() => {
+    setBookingSubject(undefined);
+    setBookingMarket(undefined);
+    setBookingOpen(true);
+  }, []);
+
+  const openMarketBrief = useCallback(
+    (marketLabel: string, enclaveName: string) => {
+      setBookingSubject(`Off-Market Brief — ${enclaveName}`);
+      setBookingMarket(marketLabel);
+      setBookingOpen(true);
+    },
+    []
+  );
+
+  const openPropertyBrief = useCallback((property: PropertyItem) => {
+    setSelectedProperty(null);
+    setBookingSubject(`${property.title} (${property.city})`);
+    if (property.city.includes('Winter Park')) {
+      setBookingMarket('Olde Winter Park');
+    } else if (property.city.includes('Naples')) {
+      setBookingMarket('Naples & Aqualane Shores');
+    } else if (property.city.includes('Miami')) {
+      setBookingMarket('Coconut Grove, Miami');
     } else {
-      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      setBookingMarket('Sarasota Bay & Longboat Key');
     }
-  };
+    setBookingOpen(true);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-transparent text-[#111111]">
-        <AmbientGradientBackdrop />
-        {/* Section 1: Minimal Sticky Navbar */}
-        <Navbar
-          onNavigate={(id) => scrollToSection(id)}
-          onBookCall={() => scrollToSection('contact')}
-        />
+      <div className="relative min-h-screen text-[#0C0D10]">
+        <Navbar onNavigate={scrollToSection} onBookCall={openGeneralBooking} />
 
         <main>
-          {/* Section 2: Editorial Hero */}
           <Hero
-            onExploreListings={() => scrollToSection('listings')}
-            onScheduleTour={() => scrollToSection('contact')}
+            onExploreListings={() => scrollToSection('residences')}
+            onScheduleTour={openGeneralBooking}
+            onInspectFeatured={openPropertyDossier}
           />
 
-          {/* Section 3: Curated Portfolio (Active & Recently Sold) */}
-          <PortfolioSection
-            onSelectProperty={(property) => setSelectedProperty(property)}
+          <ExhibitionStage onSelectProperty={openPropertyDossier} />
+
+          <ResidencesSection onSelectProperty={openPropertyDossier} />
+
+          <EnclavesDirectory
+            onSelectProperty={openPropertyDossier}
+            onInquireMarket={openMarketBrief}
           />
 
-          {/* Section 4: Meet Shaunda Killingsworth (About + Track Record) */}
-          <AboutSection onBookCall={() => scrollToSection('contact')} />
+          <AboutSection onBookCall={openGeneralBooking} />
 
-          {/* Section 5: How We Work Together (Buying / Selling Toggle) */}
           <ProcessSection />
         </main>
 
-        {/* Section 6: Client Words + Direct Consultation Footer */}
-        <FooterConsultation />
+        <FooterConsultation onOpenBooking={openGeneralBooking} />
 
-        {/* Slide-Over Property Detail Drawer */}
         <PropertyDrawer
           property={selectedProperty}
           onClose={() => setSelectedProperty(null)}
+          onCustomizeBrief={openPropertyBrief}
         />
 
-        {/* Floating Built By Badge */}
+        <BookingDrawer
+          isOpen={bookingOpen}
+          initialSubject={bookingSubject}
+          initialMarket={bookingMarket}
+          onClose={() => setBookingOpen(false)}
+        />
+
         <BuiltByBadge />
       </div>
     </MotionConfig>

@@ -1,51 +1,56 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { BUYING_STEPS, SELLING_STEPS } from '../data/siteData';
+import React, { useRef, useState } from 'react';
 import {
-  HairlineDivider,
-  MaskedInViewReveal,
-  ShimmerSweep,
-  EXPO_EASE,
-} from './MotionPrimitives';
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useReducedMotion,
+} from 'motion/react';
+import { BUYING_STEPS, SELLING_STEPS } from '../data/siteData';
+import { ARCH_EASE, DrawRule, MaskReveal } from './MotionPrimitives';
 
 type ProcessMode = 'buying' | 'selling';
 
 export function ProcessSection() {
   const [mode, setMode] = useState<ProcessMode>('buying');
+  const sectionRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
 
   const steps = mode === 'buying' ? BUYING_STEPS : SELLING_STEPS;
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 85%', 'end 45%'],
+  });
+  const lineScale = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="process"
-      className="relative overflow-hidden border-y border-black/12 bg-gradient-to-b from-white/35 via-[#C4CDD9]/60 to-white/35 py-16 backdrop-blur-[3px] md:py-24"
+      className="py-20 md:py-28"
     >
-      {/* Subtle Continuous Ambient Sheen Across the Process Band */}
-      <ShimmerSweep delay={0.5} duration={4.5} repeatDelay={5.5} />
-
-      <div className="relative z-10 mx-auto max-w-[1320px] px-5 md:px-8 lg:px-10">
+      <div className="mx-auto max-w-[1380px] px-5 md:px-10 lg:px-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <motion.span
-              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ duration: 0.6, ease: EXPO_EASE }}
-              className="inline-block font-mono-index text-[13px] text-[#3B404C]"
-            >
-              (Process)
-            </motion.span>
-            <h2 className="headline-tight mt-3 text-[clamp(1.75rem,3vw,2.6rem)] font-medium leading-[1.1] text-[#111111]">
-              <MaskedInViewReveal>How we work together</MaskedInViewReveal>
+            <p className="font-mono-index text-[11px] uppercase tracking-[0.08em] text-[#5B6270]">
+              Advisory Sequence
+            </p>
+            <h2 className="editorial-display mt-3 text-[clamp(2.4rem,4.4vw,3.9rem)] font-normal leading-[1.02] text-[#0C0D10]">
+              <MaskReveal>
+                How we <em className="italic">work together</em>
+              </MaskReveal>
             </h2>
           </div>
 
-          {/* Interactive Buying / Selling Switch */}
           <div
             role="tablist"
             aria-label="Representation workflow"
-            className="inline-flex items-center gap-8 border-b border-black/12"
+            className="inline-flex items-center gap-8 border-b border-[#0C0D10]/14"
           >
             {(
               [
@@ -61,22 +66,22 @@ export function ProcessSection() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setMode(tab.id)}
-                  className={`relative pb-3 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+                  className={`relative pb-3 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C0D10] ${
                     isSelected
-                      ? 'text-[#111111]'
-                      : 'text-[#3B404C] hover:text-[#111111]'
+                      ? 'text-[#0C0D10]'
+                      : 'text-[#5B6270] hover:text-[#0C0D10]'
                   }`}
                 >
                   {tab.label}
                   {isSelected && (
                     <motion.span
-                      layoutId="process-tab-underline"
+                      layoutId="process-underline"
                       transition={
                         prefersReduced
                           ? { duration: 0 }
-                          : { duration: 0.45, ease: EXPO_EASE }
+                          : { duration: 0.45, ease: ARCH_EASE }
                       }
-                      className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[#111111]"
+                      className="absolute bottom-[-1px] left-0 right-0 h-[1.5px] bg-[#0C0D10]"
                     />
                   )}
                 </button>
@@ -85,79 +90,67 @@ export function ProcessSection() {
           </div>
         </div>
 
-        <HairlineDivider className="mt-10 mb-10 md:mt-12 md:mb-12" />
+        {/* Scroll-linked hairline timeline */}
+        <div className="relative mt-10 h-px w-full bg-[#0C0D10]/14 md:mt-12">
+          {!prefersReduced && (
+            <motion.div
+              aria-hidden="true"
+              style={{ scaleX: lineScale }}
+              className="absolute inset-0 origin-left bg-[#0C0D10]"
+            />
+          )}
+        </div>
 
-        {/* 3 Crisp Numbered Steps with Continuous Sequential Travelling Highlight & Wave Levitation */}
+        {/* Unboxed Hairline-Divided 3-Column Editorial Sequence */}
         <AnimatePresence mode="wait">
           <motion.div
             key={mode}
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
-            transition={{ duration: 0.25, ease: EXPO_EASE }}
-            className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8"
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: 0.35, ease: ARCH_EASE }}
+            className="grid grid-cols-1 divide-y divide-[#0C0D10]/14 md:grid-cols-3 md:divide-x md:divide-y-0"
           >
             {steps.map((step, idx) => (
-              <motion.div
+              <div
                 key={step.index}
-                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
-                transition={{
-                  duration: 0.6,
-                  delay: idx * 0.09,
-                  ease: EXPO_EASE,
-                }}
-                className="group relative flex flex-col pt-6"
+                className={`flex flex-col justify-between py-9 md:py-11 ${
+                  idx === 0
+                    ? 'md:pr-10'
+                    : idx === 1
+                    ? 'md:px-10'
+                    : 'md:pl-10'
+                }`}
               >
-                {/* Continuous Travelling Light Accent Along Step Divider */}
-                <div
-                  aria-hidden="true"
-                  className="absolute top-0 left-0 right-0 h-px overflow-hidden bg-black/15"
-                >
-                  {!prefersReduced && (
-                    <motion.span
-                      animate={{ x: ['-40%', '220%'] }}
-                      transition={{
-                        duration: 2.8,
-                        delay: idx * 0.9,
-                        repeat: Infinity,
-                        repeatDelay: 2.0,
-                        ease: 'easeInOut',
-                      }}
-                      className="block h-full w-1/3 bg-gradient-to-r from-transparent via-[#111111] to-transparent will-change-transform"
-                    />
-                  )}
-                </div>
+                <div>
+                  <div className="flex items-center justify-between font-mono-index text-[11.5px] text-[#5B6270]">
+                    <span className="text-[#0C0D10]">{step.index}</span>
+                    <span>{step.duration}</span>
+                  </div>
 
-                <motion.div
-                  animate={
-                    prefersReduced
-                      ? undefined
-                      : { y: [0, -4, 0] }
-                  }
-                  transition={{
-                    duration: 4.8,
-                    delay: idx * 0.75,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                  className="will-change-transform"
-                >
-                  <span className="inline-block font-mono-index text-[13px] text-[#3B404C] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-hover:text-[#111111]">
-                    {step.index}
-                  </span>
-                  <h3 className="mt-4 text-[19px] font-medium tracking-[-0.02em] text-[#111111]">
+                  <h3 className="mt-6 font-editorial text-[clamp(1.85rem,2.5vw,2.3rem)] font-normal leading-[1.08] text-[#0C0D10]">
                     {step.title}
                   </h3>
-                  <p className="mt-2.5 text-[15px] leading-[1.6] text-[#3B404C]">
+
+                  <p className="mt-3.5 text-[15px] leading-[1.68] text-[#3A3F4B]">
                     {step.description}
                   </p>
-                </motion.div>
-              </motion.div>
+                </div>
+
+                <div className="mt-8 border-t border-[#0C0D10]/12 pt-4">
+                  <span className="block font-mono-index text-[10.5px] uppercase tracking-[0.06em] text-[#5B6270]">
+                    Deliverable
+                  </span>
+                  <span className="mt-1 block text-[13.5px] font-medium text-[#0C0D10]">
+                    {step.deliverable}
+                  </span>
+                </div>
+              </div>
             ))}
           </motion.div>
         </AnimatePresence>
+
+        <DrawRule />
       </div>
     </section>
   );
